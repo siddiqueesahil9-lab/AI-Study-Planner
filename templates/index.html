@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Study Planner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <h1>AI Study Planner</h1>
+
+    <div class="quote-box">
+
+        <h3>{{ quote }}</h3>
+
+    </div>
+
+    <div class="progress-box">
+
+        <h3 id="progress">
+            Completed: 0/0
+        </h3>
+
+    </div>
+
+    <div class="timer-box">
+
+        <h2 id="timer">25:00</h2>
+
+        <input type="number"
+               id="minutes"
+               placeholder="Enter Minutes">
+
+        <div class="button-group">
+
+            <button onclick="startTimer()">
+                Start
+            </button>
+
+            <button onclick="pauseTimer()">
+                Pause
+            </button>
+
+            <button onclick="resetTimer()">
+                Reset
+            </button>
+
+        </div>
+
+    </div>
+
+    <form method="POST">
+
+        <input type="text"
+               name="subjects"
+               placeholder="Example: Math-5, Python-2, DBMS-4">
+
+        <button type="submit">
+            Generate AI Plan
+        </button>
+
+    </form>
+
+    {% if plans %}
+
+        <div class="result">
+
+            {% for plan in plans %}
+
+            <div class="task-card">
+
+                <input type="checkbox"
+                       onclick="updateProgress()">
+
+                <span>{{ plan }}</span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    <h1>Saved Plans</h1>
+
+    {% for task in saved_plans %}
+
+    <div class="task-card">
+
+        <span>{{ task[1] }}</span>
+
+        <a href="/delete/{{ task[0] }}">
+
+            <button>Delete</button>
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+<script>
+
+let time = 1500;
+
+let countdown;
+
+function startTimer(){
+
+    let minutesInput =
+        document.getElementById("minutes").value;
+
+    if(minutesInput){
+
+        time = minutesInput * 60;
+
+    }
+
+    clearInterval(countdown);
+
+    countdown = setInterval(function(){
+
+        let minutes = Math.floor(time / 60);
+
+        let seconds = time % 60;
+
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        document.getElementById("timer").innerHTML =
+            minutes + ":" + seconds;
+
+        time--;
+
+        if(time < 0){
+
+            clearInterval(countdown);
+
+            document.getElementById("timer").innerHTML =
+                "Time's Up!";
+
+        }
+
+    },1000);
+
+}
+
+function pauseTimer(){
+
+    clearInterval(countdown);
+
+}
+
+function resetTimer(){
+
+    clearInterval(countdown);
+
+    time = 1500;
+
+    document.getElementById("timer").innerHTML =
+        "25:00";
+
+}
+
+function updateProgress(){
+
+    let total =
+        document.querySelectorAll(
+            'input[type="checkbox"]'
+        ).length;
+
+    let completed =
+        document.querySelectorAll(
+            'input[type="checkbox"]:checked'
+        ).length;
+
+    document.getElementById("progress").innerHTML =
+        "Completed: " + completed + "/" + total;
+
+}
+
+</script>
+
+</body>
+
+</html>
